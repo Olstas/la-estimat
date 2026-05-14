@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LA Estimat</title>
+  <meta name="theme-color" content="#3871C1" />
+  <style>
+    :root {
+      --primary: #3871C1;
+      --secondary: #51ADE5;
+      --success: #80CC28;
+      --bg: #F4F8FC;
+      --card: #FFFFFF;
+      --text: #14213D;
+      --muted: #65758B;
+      --border: #DCE7F3;
+      --danger: #D64545;
+      --warning: #F59E0B;
+      --shadow: 0 18px 45px rgba(20, 33, 61, 0.10);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #F4F8FC 0%, #EAF4FF 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    header h1 {
+      margin: 0 0 8px 0;
+      font-size: clamp(28px, 5vw, 44px);
+      letter-spacing: -0.04em;
+    }
+
+    header p {
+      margin: 0;
+      color: rgba(255,255,255,0.88);
+      font-size: 16px;
+      line-height: 1.5;
+      max-width: 780px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 16px;
+      border-radius: 18px;
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--text);
+      box-shadow: 0 10px 28px rgba(20,33,61,0.06);
+      transition: 0.18s ease;
+      font-size: 15px;
+    }
+
+    .tab:hover { transform: translateY(-2px); }
+
+    .tab.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .section-title {
+      margin: 22px 0 10px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 800;
+      margin-bottom: 7px;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 16px;
+      color: var(--text);
+      background: #FBFDFF;
+      outline: none;
+      transition: 0.15s ease;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(56,113,193,0.12);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-weight: 900;
+      cursor: pointer;
+      font-size: 15px;
+      transition: 0.18s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    .btn-primary { background: var(--success); color: #102400; }
+    .btn-secondary { background: #EAF4FF; color: var(--primary); }
+    .btn-danger { background: #FDECEC; color: var(--danger); }
+
+    .result-box {
+      background: linear-gradient(135deg, #F7FBFF, #EEF8FF);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .result-box.warning {
+      background: #FFF8E8;
+      border-color: #FAD58A;
+    }
+
+    .result-label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 7px;
+    }
+
+    .result-value {
+      font-size: 32px;
+      font-weight: 950;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+
+    .small-value {
+      font-size: 18px;
+      font-weight: 900;
+      margin-top: 7px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .price-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+
+    .price-line strong { font-weight: 950; }
+
+    .summary {
+      background: #0F2748;
+      color: white;
+      border-radius: 20px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+
+    .summary pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.55;
+      color: rgba(255,255,255,0.92);
+    }
+
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      background: #102400;
+      color: white;
+      padding: 13px 18px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      bottom: 32px;
+    }
+
+    @media (max-width: 860px) {
+      .app { padding: 14px; }
+      .layout { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      header { padding: 22px; }
+      .result-value { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>LA Estimat</h1>
+      <p>Internt salgsverktøy for rask prisberegning av takpleie og fasadevask i Agder. Brukes før kundekontakt uten å endre status i CRM.</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-mode="roof">Takpleie</button>
+      <button class="tab" data-mode="facade">Fasadevask</button>
+      <button class="tab" data-mode="both">Tak + fasade</button>
+    </div>
+
+    <main class="layout">
+      <section class="card">
+        <h2>Beregn pris</h2>
+
+        <div class="section-title">Kunde / referanse</div>
+        <div class="grid">
+          <div>
+            <label for="customerName">Kundenavn</label>
+            <input id="customerName" type="text" placeholder="Valgfritt" />
+          </div>
+          <div>
+            <label for="address">Adresse</label>
+            <input id="address" type="text" placeholder="Valgfritt" />
+          </div>
+        </div>
+
+        <div id="roofFields">
+          <div class="section-title">Takpleie</div>
+          <div class="grid">
+            <div>
+              <label for="groundArea">Grunnflate bolig / bygg (m²)</label>
+              <input id="groundArea" type="number" min="0" step="1" inputmode="decimal" placeholder="F.eks. 150" />
+            </div>
+          </div>
+          <p class="muted">Takflate beregnes automatisk som grunnflate × 1,2. Pris hentes fra fast takpleie-pristabell og får automatisk 20% rabatt.</p>
+        </div>
+
+        <div id="facadeFields" class="hidden">
+          <div class="section-title">Fasadevask</div>
+          <div class="grid">
+            <div>
+              <label for="perimeter">Omkrets rundt huset (meter)</label>
+              <input id="perimeter" type="number" min="0" step="1" inputmode="decimal" placeholder="F.eks. 40" />
+            </div>
+            <div>
+              <label for="floors">Antall etasjer</label>
+              <input id="floors" type="number" min="0" step="0.5" inputmode="decimal" placeholder="F.eks. 2" />
+            </div>
+          </div>
+          <p class="muted">Fasadeflate beregnes automatisk som omkrets × etasjer × 2,4. Pris hentes fra fast fasadevask-pristabell og får automatisk 10% rabatt.</p>
+        </div>
+
+        <div class="actions">
+          <button class="btn-primary" id="calculateBtn">Beregn pris</button>
+          <button class="btn-secondary" id="copyBtn">Kopier tekst</button>
+          <button class="btn-danger" id="resetBtn">Nullstill</button>
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2>Resultat</h2>
+
+        <div id="roofResult" class="result-box">
+          <div class="result-label">Takpleie</div>
+          <div class="small-value">Beregnet takflate: <span id="roofAreaOut">0</span> m²</div>
+          <div class="small-value">Pristrinn: <span id="roofBracketOut">-</span></div>
+          <div class="price-line"><span>Listepris eks. mva</span><strong id="roofListOut">0 kr</strong></div>
+          <div class="price-line"><span>Rabatt 20%</span><strong id="roofDiscountOut">0 kr</strong></div>
+          <div class="price-line"><span>Pris eks. mva</span><strong id="roofExVatOut">0 kr</strong></div>
+          <div class="price-line"><span>Pris inkl. mva</span><strong id="roofIncVatOut">0 kr</strong></div>
+        </div>
+
+        <div id="facadeResult" class="result-box hidden">
+          <div class="result-label">Fasadevask</div>
+          <div class="small-value">Beregnet fasadeflate: <span id="facadeAreaOut">0</span> m²</div>
+          <div class="small-value">Pristrinn: <span id="facadeBracketOut">-</span></div>
+          <div class="price-line"><span>Listepris eks. mva</span><strong id="facadeListOut">0 kr</strong></div>
+          <div class="price-line"><span>Rabatt 10%</span><strong id="facadeDiscountOut">0 kr</strong></div>
+          <div class="price-line"><span>Pris eks. mva</span><strong id="facadeExVatOut">0 kr</strong></div>
+          <div class="price-line"><span>Pris inkl. mva</span><strong id="facadeIncVatOut">0 kr</strong></div>
+        </div>
+
+        <div id="outsideRange" class="result-box warning hidden">
+          <div class="result-label">Manuell vurdering</div>
+          <p class="muted" id="outsideRangeText"></p>
+        </div>
+
+        <div class="result-box">
+          <div class="result-label">Totalpris inkl. mva</div>
+          <div class="result-value" id="totalIncVatOut">0 kr</div>
+          <div class="price-line"><span>Total eks. mva</span><strong id="totalExVatOut">0 kr</strong></div>
+          <div class="price-line"><span>Total rabatt</span><strong id="totalDiscountOut">0 kr</strong></div>
+        </div>
+
+        <div class="summary">
+          <pre id="copyText">Fyll inn tall og trykk “Beregn pris”.</pre>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Kopiert</div>
+
+  <script>
+    const VAT = 1.25;
+    const ROOF_DISCOUNT = 0.20;
+    const FACADE_DISCOUNT = 0.10;
+
+    const roofPrices = [
+      { min: 0, max: 99, price: 11200, label: '0–99 m²' },
+      { min: 100, max: 149, price: 13600, label: '100–149 m²' },
+      { min: 150, max: 199, price: 16000, label: '150–199 m²' },
+      { min: 200, max: 249, price: 17280, label: '200–249 m²' },
+      { min: 250, max: 299, price: 22400, label: '250–299 m²' },
+      { min: 300, max: 349, price: 25200, label: '300–349 m²' },
+      { min: 350, max: 399, price: 28000, label: '350–399 m²' },
+      { min: 400, max: 449, price: 30800, label: '400–449 m²' },
+      { min: 450, max: 499, price: 33600, label: '450–499 m²' }
+    ];
+
+    const facadePrices = [
+      { min: 0, max: 100, price: 5500, label: '0–100 m²' },
+      { min: 101, max: 149, price: 7500, label: '101–149 m²' },
+      { min: 150, max: 199, price: 9500, label: '150–199 m²' },
+      { min: 200, max: 249, price: 11500, label: '200–249 m²' },
+      { min: 250, max: 299, price: 13500, label: '250–299 m²' }
+    ];
+
+    const state = {
+      mode: 'roof',
+      lastCopyText: ''
+    };
+
+    const els = {
+      tabs: document.querySelectorAll('.tab'),
+      roofFields: document.getElementById('roofFields'),
+      facadeFields: document.getElementById('facadeFields'),
+      roofResult: document.getElementById('roofResult'),
+      facadeResult: document.getElementById('facadeResult'),
+      customerName: document.getElementById('customerName'),
+      address: document.getElementById('address'),
+      groundArea: document.getElementById('groundArea'),
+      perimeter: document.getElementById('perimeter'),
+      floors: document.getElementById('floors'),
+      roofAreaOut: document.getElementById('roofAreaOut'),
+      roofBracketOut: document.getElementById('roofBracketOut'),
+      roofListOut: document.getElementById('roofListOut'),
+      roofDiscountOut: document.getElementById('roofDiscountOut'),
+      roofExVatOut: document.getElementById('roofExVatOut'),
+      roofIncVatOut: document.getElementById('roofIncVatOut'),
+      facadeAreaOut: document.getElementById('facadeAreaOut'),
+      facadeBracketOut: document.getElementById('facadeBracketOut'),
+      facadeListOut: document.getElementById('facadeListOut'),
+      facadeDiscountOut: document.getElementById('facadeDiscountOut'),
+      facadeExVatOut: document.getElementById('facadeExVatOut'),
+      facadeIncVatOut: document.getElementById('facadeIncVatOut'),
+      totalIncVatOut: document.getElementById('totalIncVatOut'),
+      totalExVatOut: document.getElementById('totalExVatOut'),
+      totalDiscountOut: document.getElementById('totalDiscountOut'),
+      outsideRange: document.getElementById('outsideRange'),
+      outsideRangeText: document.getElementById('outsideRangeText'),
+      copyText: document.getElementById('copyText'),
+      calculateBtn: document.getElementById('calculateBtn'),
+      copyBtn: document.getElementById('copyBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      toast: document.getElementById('toast')
+    };
+
+    function numberValue(el) {
+      const value = parseFloat(String(el.value).replace(',', '.'));
+      return Number.isFinite(value) ? value : 0;
+    }
+
+    function kr(value) {
+      return Math.round(value).toLocaleString('nb-NO') + ' kr';
+    }
+
+    function formatNumber(value) {
+      return Math.round(value).toLocaleString('nb-NO');
+    }
+
+    function findBracket(area, table) {
+      return table.find(row => area >= row.min && area <= row.max) || null;
+    }
+
+    function emptyResult() {
+      return {
+        area: 0,
+        bracket: null,
+        listExVat: 0,
+        discount: 0,
+        exVat: 0,
+        incVat: 0,
+        outsideRange: false
+      };
+    }
+
+    function calculateRoof() {
+      const groundArea = numberValue(els.groundArea);
+      const area = groundArea * 1.2;
+      if (area <= 0) return emptyResult();
+
+      const bracket = findBracket(area, roofPrices);
+      if (!bracket) return { ...emptyResult(), area, outsideRange: true };
+
+      const discount = bracket.price * ROOF_DISCOUNT;
+      const exVat = bracket.price - discount;
+      return {
+        area,
+        bracket,
+        listExVat: bracket.price,
+        discount,
+        exVat,
+        incVat: exVat * VAT,
+        outsideRange: false
+      };
+    }
+
+    function calculateFacade() {
+      const perimeter = numberValue(els.perimeter);
+      const floors = numberValue(els.floors);
+      const area = perimeter * floors * 2.4;
+      if (area <= 0) return emptyResult();
+
+      const bracket = findBracket(area, facadePrices);
+      if (!bracket) return { ...emptyResult(), area, outsideRange: true };
+
+      const discount = bracket.price * FACADE_DISCOUNT;
+      const exVat = bracket.price - discount;
+      return {
+        area,
+        bracket,
+        listExVat: bracket.price,
+        discount,
+        exVat,
+        incVat: exVat * VAT,
+        outsideRange: false
+      };
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      els.tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.mode === mode));
+
+      const showRoof = mode === 'roof' || mode === 'both';
+      const showFacade = mode === 'facade' || mode === 'both';
+
+      els.roofFields.classList.toggle('hidden', !showRoof);
+      els.facadeFields.classList.toggle('hidden', !showFacade);
+      els.roofResult.classList.toggle('hidden', !showRoof);
+      els.facadeResult.classList.toggle('hidden', !showFacade);
+      calculate();
+    }
+
+    function renderService(prefix, result) {
+      els[`${prefix}AreaOut`].textContent = formatNumber(result.area);
+      els[`${prefix}BracketOut`].textContent = result.bracket ? result.bracket.label : '-';
+      els[`${prefix}ListOut`].textContent = kr(result.listExVat);
+      els[`${prefix}DiscountOut`].textContent = '- ' + kr(result.discount);
+      els[`${prefix}ExVatOut`].textContent = kr(result.exVat);
+      els[`${prefix}IncVatOut`].textContent = kr(result.incVat);
+    }
+
+    function calculate() {
+      const includeRoof = state.mode === 'roof' || state.mode === 'both';
+      const includeFacade = state.mode === 'facade' || state.mode === 'both';
+
+      const roof = calculateRoof();
+      const facade = calculateFacade();
+
+      renderService('roof', roof);
+      renderService('facade', facade);
+
+      const totalExVat = (includeRoof ? roof.exVat : 0) + (includeFacade ? facade.exVat : 0);
+      const totalDiscount = (includeRoof ? roof.discount : 0) + (includeFacade ? facade.discount : 0);
+      const totalIncVat = totalExVat * VAT;
+
+      els.totalExVatOut.textContent = kr(totalExVat);
+      els.totalDiscountOut.textContent = '- ' + kr(totalDiscount);
+      els.totalIncVatOut.textContent = kr(totalIncVat);
+
+      const warnings = [];
+      if (includeRoof && roof.outsideRange) warnings.push(`Takflaten er ${formatNumber(roof.area)} m² og ligger utenfor takpleie-pristabellen. Sett pris manuelt.`);
+      if (includeFacade && facade.outsideRange) warnings.push(`Fasadeflaten er ${formatNumber(facade.area)} m² og ligger utenfor fasadevask-pristabellen. Sett pris manuelt.`);
+      els.outsideRange.classList.toggle('hidden', warnings.length === 0);
+      els.outsideRangeText.textContent = warnings.join(' ');
+
+      buildCopyText({ includeRoof, includeFacade, roof, facade, totalExVat, totalIncVat, totalDiscount });
+    }
+
+    function buildCopyText(data) {
+      const name = els.customerName.value.trim();
+      const address = els.address.value.trim();
+      const lines = [];
+
+      if (name) lines.push(`Kunde: ${name}`);
+      if (address) lines.push(`Adresse: ${address}`);
+      if (name || address) lines.push('');
+
+      if (data.includeRoof) {
+        lines.push('Takpleie:');
+        lines.push(`- Grunnflate: ${formatNumber(numberValue(els.groundArea))} m²`);
+        lines.push(`- Beregnet takflate: ${formatNumber(data.roof.area)} m²`);
+        lines.push(`- Pristrinn: ${data.roof.bracket ? data.roof.bracket.label : 'Manuell vurdering'}`);
+        lines.push(`- Listepris: ${kr(data.roof.listExVat)} eks. mva`);
+        lines.push(`- Rabatt 20%: -${kr(data.roof.discount)}`);
+        lines.push(`- Pris: ${kr(data.roof.exVat)} eks. mva / ${kr(data.roof.incVat)} inkl. mva`);
+        lines.push('');
+      }
+
+      if (data.includeFacade) {
+        lines.push('Fasadevask:');
+        lines.push(`- Omkrets: ${formatNumber(numberValue(els.perimeter))} meter`);
+        lines.push(`- Etasjer: ${numberValue(els.floors).toLocaleString('nb-NO')}`);
+        lines.push(`- Beregnet fasadeflate: ${formatNumber(data.facade.area)} m²`);
+        lines.push(`- Pristrinn: ${data.facade.bracket ? data.facade.bracket.label : 'Manuell vurdering'}`);
+        lines.push(`- Listepris: ${kr(data.facade.listExVat)} eks. mva`);
+        lines.push(`- Rabatt 10%: -${kr(data.facade.discount)}`);
+        lines.push(`- Pris: ${kr(data.facade.exVat)} eks. mva / ${kr(data.facade.incVat)} inkl. mva`);
+        lines.push('');
+      }
+
+      lines.push(`Totalpris: ${kr(data.totalExVat)} eks. mva / ${kr(data.totalIncVat)} inkl. mva.`);
+      lines.push(`Total rabatt: -${kr(data.totalDiscount)}.`);
+
+      state.lastCopyText = lines.join('\n');
+      els.copyText.textContent = state.lastCopyText;
+    }
+
+    async function copyText() {
+      calculate();
+      try {
+        await navigator.clipboard.writeText(state.lastCopyText);
+        showToast('Tekst kopiert');
+      } catch (error) {
+        showToast('Kunne ikke kopiere automatisk');
+      }
+    }
+
+    function showToast(text) {
+      els.toast.textContent = text;
+      els.toast.classList.add('show');
+      setTimeout(() => els.toast.classList.remove('show'), 1800);
+    }
+
+    function resetForm() {
+      els.customerName.value = '';
+      els.address.value = '';
+      els.groundArea.value = '';
+      els.perimeter.value = '';
+      els.floors.value = '';
+      calculate();
+      showToast('Nullstilt');
+    }
+
+    els.tabs.forEach(tab => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
+    document.querySelectorAll('input').forEach(input => input.addEventListener('input', calculate));
+    els.calculateBtn.addEventListener('click', calculate);
+    els.copyBtn.addEventListener('click', copyText);
+    els.resetBtn.addEventListener('click', resetForm);
+
+    setMode('roof');
+  </script>
+</body>
+</html>
